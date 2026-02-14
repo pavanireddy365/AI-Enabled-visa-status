@@ -1,72 +1,59 @@
-# Pandas Data Analysis
+# Pandas Data Analysis - Visa Number in Japan
 
 import pandas as pd
 import numpy as np
 from datetime import datetime
 
-# Creating sample visa data
+# -------------------------------------
+# Load Dataset
 
-data = {
-    "application_date": ["2024-01-05", "2024-02-12", "2024-03-18"],
-    "decision_date": ["2024-02-10", "2024-03-25", "2024-04-30"],
-    "country": ["India", "Canada", "UK"],
-    "visa_type": ["Work", "Student", "Tourist"]
-}
 
-df = pd.DataFrame(data)
+df = pd.read_csv("visa_number_in_japan.csv")
 
 print("Original Data:")
-print(df)
+print(df.head())
 
-# Convert dates to datetime format
+# Basic Information
 
-df["application_date"] = pd.to_datetime(df["application_date"])
-df["decision_date"] = pd.to_datetime(df["decision_date"])
+print("\nDataset Info:")
+print(df.info())
 
-# Calculate processing time
+print("\nMissing Values:")
+print(df.isnull().sum())
 
-df["processing_days"] = (
-    df["decision_date"] - df["application_date"]
-).dt.days
-
-print("\nAfter Calculating Processing Days:")
-print(df)
+# Example Calculation (If year column exists)
 
 
-# Average processing time
+# Suppose dataset has 'Year' and 'Number_of_Visas'
 
-print("\nAverage Processing Time:", df["processing_days"].mean())
-# Filter rows (greater than 30 days)
 
-print("\nProcessing Days greater than 30:")
-print(df["processing_days"] > 30)
+if "Year" in df.columns:
+    print("\nAvailable Years:")
+    print(df["Year"].unique())
 
-# Create delay column
 
-df["delay_status"] = df["processing_days"].apply(
-    lambda x: "High Delay" if x > 35 else "Low Delay"
-)
+# Numerical Analysis
 
-print("\nFinal Data with Delay Status:")
-print(df)
+numeric_columns = df.select_dtypes(include=[np.number]).columns
 
-# Numpy Calculations
+for col in numeric_columns:
+    print(f"\nAnalysis for {col}:")
+    print("Mean:", np.mean(df[col]))
+    print("Median:", np.median(df[col]))
+    print("Max:", np.max(df[col]))
+    print("Min:", np.min(df[col]))
+    print("Standard Deviation:", np.std(df[col]))
 
-processing_array = np.array(df["processing_days"])
+# Normalisation (for first numeric column)
 
-print("\nMean:", np.mean(processing_array))
-print("Median:", np.median(processing_array))
-print("Max:", np.max(processing_array))
-print("Min:", np.min(processing_array))
-print("Standard Deviation:", np.std(processing_array))
+if len(numeric_columns) > 0:
+    col = numeric_columns[0]
+    df["normalized_" + col] = (
+        (df[col] - np.mean(df[col])) /
+        np.std(df[col])
+    )
 
-# Normalisation
+    print("\nData After Normalization:")
+    print(df.head())
 
-df["normalized_processing"] = (
-    (df["processing_days"] - np.mean(df["processing_days"])) /
-    np.std(df["processing_days"])
-)
-
-print("\nData After Normalization:")
-print(df)
-
+print("\nProgram Executed Successfully")
